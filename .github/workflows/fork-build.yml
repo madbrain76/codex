@@ -97,6 +97,7 @@ jobs:
 
   windows-cli:
     name: Windows CLI package
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[linux-only]') }}
     runs-on: windows-latest
     timeout-minutes: 180
     defaults:
@@ -150,7 +151,13 @@ jobs:
   release:
     name: Publish fork release
     needs: [linux-cli, windows-cli]
-    if: github.event_name != 'pull_request' && github.repository == 'madbrain76/codex' && github.ref == 'refs/heads/main'
+    if: >-
+      ${{ !cancelled()
+          && needs.linux-cli.result == 'success'
+          && (needs.windows-cli.result == 'success' || needs.windows-cli.result == 'skipped')
+          && github.event_name != 'pull_request'
+          && github.repository == 'madbrain76/codex'
+          && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -163,10 +170,25 @@ jobs:
           path: release
       - env:
           GH_TOKEN: ${{ github.token }}
+          WINDOWS_RESULT: ${{ needs.windows-cli.result }}
         run: |
           tag=fork-latest
+          windows_asset=codex-package-x86_64-pc-windows-msvc.zip
+          assets=(release/codex-package-x86_64-unknown-linux-gnu.tar.gz)
+          notes="Built by the passing fork-build workflow from ${GITHUB_SHA}."
+          if [[ "$WINDOWS_RESULT" == success ]]; then
+            assets+=("release/$windows_asset")
+          else
+            previous_windows=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq ".[] | select(.tag_name == \"$tag\") | .assets[].name | select(. == \"$windows_asset\")")
+            if [[ -n "$previous_windows" ]]; then
+              gh release download "$tag" --pattern "$windows_asset" --dir release
+              assets+=("release/$windows_asset")
+              notes="Linux built from ${GITHUB_SHA}. Windows package retained from the previous release."
+            fi
+          fi
           gh release delete "$tag" --yes --cleanup-tag || true
-          gh release create "$tag" release/codex-package-x86_64-unknown-linux-gnu.tar.gz release/codex-package-x86_64-pc-windows-msvc.zip \
+          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
             --title "Fork latest (${GITHUB_SHA::12})" \
-            --notes "Built by the passing fork-build workflow from ${GITHUB_SHA}." \
+            --notes "$notes" \
             --latest
