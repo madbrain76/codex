@@ -51,6 +51,10 @@ jobs:
           # size. The upstream project owns the exhaustive core-suite gate.
           RUST_MIN_STACK=33554432 cargo test -p codex-core --lib \
             agent::control::residency::tests
+      - name: Free test build disk space
+        run: |
+          cargo clean --profile dev
+          df -h .
       - name: Install Linux package-build dependencies
         working-directory: .
         run: |
@@ -60,6 +64,7 @@ jobs:
         working-directory: .
         env:
           CODEX_REPO_ROOT: ${{ github.workspace }}
+          CARGO_BUILD_JOBS: "2"
         run: |
           # Produce the same package layout the official standalone installer
           # ships (bin/codex, bin/codex-code-mode-host, codex-path/rg,
