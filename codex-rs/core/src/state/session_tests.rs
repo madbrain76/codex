@@ -75,6 +75,7 @@ fn token_usage_record_without_timing_deserializes_as_historical_data() {
         session_id: SessionId::from(thread_id),
         root_turn_id: "turn".to_string(),
         response_id: "response".to_string(),
+        model: None,
         usage: TokenUsage::default(),
         turn_token_usage: TokenUsage::default(),
         thread_token_usage: TokenUsage::default(),
