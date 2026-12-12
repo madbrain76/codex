@@ -11,7 +11,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
 use crate::inline_visualization::InlineVisualizationContext;
@@ -173,7 +172,11 @@ pub(crate) enum HistoryLookupResponse {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ConsolidationScrollbackReflow {
+    /// Passive recovery must leave already printed terminal history intact.
+    Preserve,
     IfResizeReflowRan,
+    /// Keep the streamed rows only if they match the finished answer at the current width.
+    VerifyTableRows,
     Required,
 }
 
@@ -303,60 +306,29 @@ pub(crate) struct AgentPickerThreadRefresh {
         std::collections::HashMap<ThreadId, crate::multi_agents::AgentMetadata>,
 }
 
-/// Source-backed replacement for the outgoing widget's width-bound streaming rows.
-#[derive(Debug)]
-pub(crate) enum CapturedSideStream {
-    Answer {
-        cell: Arc<crate::history_cell::AgentMarkdownCell>,
-        item: Option<(String, String)>,
-    },
-    Plan(Arc<crate::history_cell::ProposedPlanCell>),
-}
+pub(crate) struct OriginRequestHandle(pub(crate) codex_app_server_client::AppServerRequestHandle);
 
-/// Presentation retained alongside the transcript while its composer is inactive.
-#[derive(Debug)]
-pub(crate) struct CapturedSideDisplay {
-    pub(crate) rendered_completion_turn_ids: std::collections::HashMap<String, bool>,
-    pub(crate) generated_images: crate::history_cell::PendingGeneratedImages,
-    pub(crate) active: Option<Box<dyn HistoryCell>>,
-    pub(crate) auxiliary: Vec<crate::terminal_hyperlinks::HyperlinkLine>,
-    pub(crate) draft: Box<crate::bottom_pane::TextArea>,
-    pub(crate) status_line: Option<crate::bottom_pane::StatusLine>,
-    pub(crate) work: Option<CapturedSideWork>,
-    pub(crate) last_completed_agent_message: Option<(String, String)>,
-    pub(crate) cwd: PathBuf,
-    pub(crate) visualizations: Option<crate::inline_visualization::InlineVisualizationContext>,
-}
-
-/// The inactive composer keeps counting from the time already spent in the active pane.
-#[derive(Debug)]
-pub(crate) struct CapturedSideWork {
-    pub(crate) turn_id: String,
-    pub(crate) row: Box<crate::status_indicator_widget::StatusIndicatorWidget>,
-    pub(crate) timer: crate::status_indicator_widget::StatusTimer,
-}
-
-impl CapturedSideWork {
-    pub(crate) fn new(
-        turn_id: String,
-        mut row: crate::status_indicator_widget::StatusIndicatorWidget,
-        elapsed: Duration,
-    ) -> Self {
-        let mut timer = crate::status_indicator_widget::StatusTimer::default();
-        timer.reset(elapsed);
-        row.set_interrupt_hint_visible(/*visible*/ false);
-        Self {
-            turn_id,
-            row: Box::new(row),
-            timer,
-        }
+impl std::fmt::Debug for OriginRequestHandle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("OriginRequestHandle")
     }
 }
 
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, IntoStaticStr)]
 pub(crate) enum AppEvent {
+    ThreadViewEvent {
+        view_id: crate::backend_id::ThreadViewId,
+        event: Box<AppEvent>,
+    },
+    ThreadInterruptFailed(Arc<crate::app::ThreadInterruptFailure>),
+    BackendCompletion {
+        backend_id: BackendId,
+        generation: Uuid,
+        event: Box<AppEvent>,
+    },
     StatuslineRead(crate::chatwidget::StatuslineReadEvent),
+    Dot(crate::dot::Event),
     AccountEmailLoaded {
         request_id: uuid::Uuid,
         email: Option<String>,
@@ -393,7 +365,7 @@ pub(crate) enum AppEvent {
         id: Uuid,
         backend_id: crate::backend_id::BackendId,
         rows: Vec<(Thread, bool)>,
-        cursor: crate::app::agents_overview_discovery::AgentsOverviewDiscovery,
+        cursor: crate::app::agents_overview_discovery::HistoryCursor,
         ok: bool,
     },
     RefreshViewedThread {
@@ -412,11 +384,11 @@ pub(crate) enum AppEvent {
         request_id: Uuid,
         result: Result<AgentsOverviewThreadRefresh, String>,
     },
-    /// Switch to a root session selected from the shared dashboard.
     /// Open a linked conversation in its owning session tree.
     OpenThreadLink {
         thread_id: ThreadId,
     },
+    /// Switch to a root session selected from the shared dashboard.
     SelectAgentsOverviewThread {
         thread_id: ThreadId,
     },
@@ -464,6 +436,8 @@ pub(crate) enum AppEvent {
     },
     /// Register a hidden title-generation thread started in the background.
     ThreadTitleStarted {
+        backend_id: BackendId,
+        origin: OriginRequestHandle,
         cancellation: CancellationToken,
         thread_id: ThreadId,
         destination: ThreadTitleDestination,
@@ -475,6 +449,7 @@ pub(crate) enum AppEvent {
     },
     /// Finish title generation and deliver an editable suggestion when requested.
     GeneratedThreadTitle {
+        backend_id: BackendId,
         cancellation: CancellationToken,
         thread_id: ThreadId,
         temporary_thread_id: Option<ThreadId>,
@@ -609,12 +584,15 @@ pub(crate) enum AppEvent {
 
     /// Sign the challenge associated with an approved elicitation.
     UserVerificationApproved {
+        prompt_cancelled: tokio_util::sync::CancellationToken,
         thread_id: ThreadId,
         server_name: String,
         request_id: AppServerRequestId,
     },
     /// Return a controller-owned verification result, never a native provider handle.
     UserVerificationFinished {
+        prompt_cancelled: tokio_util::sync::CancellationToken,
+        backend_id: BackendId,
         thread_id: ThreadId,
         server_name: String,
         request_id: AppServerRequestId,
@@ -654,7 +632,7 @@ pub(crate) enum AppEvent {
 
     /// One background-loaded page of older Ctrl+T transcript history.
     OlderThreadHistoryLoaded {
-        thread_id: ThreadId,
+        key: crate::backend_id::ThreadKey,
         cursor: String,
         result: Result<ThreadItemsListResponse, String>,
     },
@@ -686,6 +664,9 @@ pub(crate) enum AppEvent {
 
     /// Retry queued input after the transcript copy owner is released.
     TranscriptCopyClosed,
+
+    /// Release queued input after earlier editor actions have been applied.
+    ResumeQueuedInput(Arc<()>),
 
     /// Copy text through the session clipboard worker.
     CopySelection {
@@ -745,7 +726,7 @@ pub(crate) enum AppEvent {
 
     /// Move the empty Cloud draft to the selected environment.
     StartCloudConversation {
-        source: ThreadId,
+        source: crate::backend_id::ThreadKey,
         saved_environment: Option<codex_app_server_client::SavedEnvironment>,
     },
 
@@ -803,6 +784,7 @@ pub(crate) enum AppEvent {
 
     /// Register a tool-created or resumed background thread and its overview metadata.
     DynamicToolThreadStarted {
+        backend_id: Option<crate::backend_id::BackendId>,
         thread: Thread,
         task_tools_available: bool,
         registered: tokio::sync::oneshot::Sender<()>,
@@ -810,13 +792,15 @@ pub(crate) enum AppEvent {
 
     /// Return a completed client-owned dynamic tool call to app server.
     DynamicToolCallCompleted {
+        backend_id: crate::backend_id::BackendId,
+        generation: uuid::Uuid,
         request_id: AppServerRequestId,
         response: DynamicToolCallResponse,
-        reply: Option<codex_app_server_client::AppServerReplyHandle>,
     },
 
     /// Register task tools inherited by a dynamically created thread.
     TaskToolsAvailable {
+        backend_id: crate::backend_id::BackendId,
         thread_id: ThreadId,
     },
 
@@ -826,16 +810,8 @@ pub(crate) enum AppEvent {
         name: Option<String>,
     },
 
-    /// Move the outgoing transcript once its previously queued history edits have run.
-    ParkSideCompanion {
-        pair: ThreadId,
-        thread_id: ThreadId,
-        stream: Option<CapturedSideStream>,
-        display: CapturedSideDisplay,
-    },
-
     /// Release input and drawing after the destination snapshot's queued history edits.
-    SideReplayFinished(ThreadId),
+    ThreadReplayFinished(ThreadId),
 
     /// Deliver the original pointer press after the target conversation's replay finishes.
     SidePanePressAfterReplay {
@@ -1209,6 +1185,7 @@ pub(crate) enum AppEvent {
 
     /// Result of fetching plugin marketplace state.
     PluginsLoaded {
+        generation: ConnectorScopeGeneration,
         cwd: PathBuf,
         result: Result<PluginListResponse, String>,
     },
@@ -1221,6 +1198,7 @@ pub(crate) enum AppEvent {
 
     /// Result of explicitly fetching remote-backed plugin sections.
     PluginRemoteSectionsLoaded {
+        generation: ConnectorScopeGeneration,
         cwd: PathBuf,
         marketplaces: Vec<PluginMarketplaceEntry>,
         section_errors: Vec<PluginRemoteSectionError>,
@@ -1248,6 +1226,7 @@ pub(crate) enum AppEvent {
 
     /// Result of adding a marketplace.
     MarketplaceAddLoaded {
+        owner: BackendId,
         cwd: PathBuf,
         source: String,
         result: Result<MarketplaceAddResponse, String>,
@@ -1273,6 +1252,7 @@ pub(crate) enum AppEvent {
 
     /// Result of removing a marketplace.
     MarketplaceRemoveLoaded {
+        owner: BackendId,
         cwd: PathBuf,
         marketplace_name: String,
         marketplace_display_name: String,
@@ -1292,6 +1272,7 @@ pub(crate) enum AppEvent {
 
     /// Result of upgrading configured Git marketplaces.
     MarketplaceUpgradeLoaded {
+        owner: BackendId,
         cwd: PathBuf,
         result: Result<MarketplaceUpgradeResponse, String>,
     },
@@ -1333,6 +1314,7 @@ pub(crate) enum AppEvent {
 
     /// Result of installing a plugin.
     PluginInstallLoaded {
+        owner: BackendId,
         cwd: PathBuf,
         location: PluginLocation,
         plugin_name: String,
@@ -1349,6 +1331,7 @@ pub(crate) enum AppEvent {
 
     /// Result of uninstalling a plugin.
     PluginUninstallLoaded {
+        owner: BackendId,
         cwd: PathBuf,
         plugin_id: String,
         plugin_display_name: String,
@@ -1364,6 +1347,7 @@ pub(crate) enum AppEvent {
 
     /// Result of enabling or disabling a plugin.
     PluginEnabledSet {
+        owner: BackendId,
         cwd: PathBuf,
         plugin_id: String,
         enabled: bool,
@@ -1372,11 +1356,24 @@ pub(crate) enum AppEvent {
 
     /// Refresh plugin mention bindings from the current config.
     RefreshPluginMentions,
+    RefreshCloudPluginPicker,
 
     /// Result of refreshing plugin mention bindings.
     PluginMentionsLoaded {
+        generation: ConnectorScopeGeneration,
+        backend: crate::backend_id::BackendId,
+        request_id: Uuid,
         cwd: PathBuf,
-        plugins: Option<Vec<PluginCapabilitySummary>>,
+        result: color_eyre::Result<Option<Vec<PluginCapabilitySummary>>>,
+    },
+
+    /// Show an installed account plugin without changing the draft.
+    OpenCloudPluginDetail {
+        thread_id: ThreadId,
+        plugin_id: String,
+    },
+    OpenCloudPluginsList {
+        thread_id: ThreadId,
     },
 
     /// Advance the post-install plugin app-auth flow.
@@ -1441,6 +1438,10 @@ pub(crate) enum AppEvent {
     FollowTranscript,
 
     InsertHistoryCell(Box<dyn HistoryCell>),
+    InsertRecoveredHistoryCell {
+        cell: Box<dyn HistoryCell>,
+        order: Arc<crate::thread_transcript::RecoveryOrder>,
+    },
     /// Finish a command whose running cell has already been committed to history.
     CompleteBackgroundCommand(Box<crate::exec_cell::ExecCell>),
     /// FIFO barrier after the completed turn's history insertions.
@@ -1475,8 +1476,8 @@ pub(crate) enum AppEvent {
     /// finalization. The `App` handler walks backward through `transcript_cells`
     /// to find the `AgentMessageCell` run and splices in the consolidated cell.
     /// The `cwd` keeps local file-link display stable across the final re-render.
-    /// `scrollback_reflow` lets table-tail finalization force the already-emitted
-    /// terminal scrollback to be rebuilt from the consolidated source-backed cell.
+    /// `scrollback_reflow` requests a rebuild when finalization can change rows
+    /// already in terminal scrollback, such as links resolved by late definitions.
     /// `deferred_history_cell` lets callers add the final stream tail to the
     /// transcript without first writing its provisional render to scrollback.
     ConsolidateAgentMessage {
@@ -1484,6 +1485,7 @@ pub(crate) enum AppEvent {
         emitted_cells: usize,
         phase: Option<codex_protocol::models::MessagePhase>,
         interrupted_item: Option<(String, String)>,
+        completed_item_id: Option<String>,
         source: String,
         copy_source: Option<String>,
         cwd: PathBuf,
@@ -1504,7 +1506,7 @@ pub(crate) enum AppEvent {
     ///
     /// Emitted by `ChatWidget::on_plan_item_completed` after plan stream
     /// finalization.
-    ConsolidateProposedPlan(String),
+    ConsolidateProposedPlan(crate::streaming::controller::FinalizedPlan),
 
     StartCommitAnimation,
     StopCommitAnimation,
@@ -1958,7 +1960,7 @@ pub(crate) enum AppEvent {
     },
     /// Async update of Git summary fields for status line rendering.
     StatusLineGitSummaryUpdated {
-        cwd: PathBuf,
+        task: tokio::task::Id,
         summary: crate::chatwidget::StatusLineGitSummary,
     },
     /// Async update of the workspace notification headline for status line rendering.
@@ -2091,6 +2093,8 @@ pub(crate) enum AppEvent {
 
     /// Deliver the result of starting a recap's temporary thread.
     RecapStarted {
+        backend_id: BackendId,
+        origin: OriginRequestHandle,
         thread_id: ThreadId,
         request_id: Uuid,
         trigger: RecapTrigger,
@@ -2102,6 +2106,7 @@ pub(crate) enum AppEvent {
 
     /// Deliver the generated recap from a temporary structured turn.
     RecapGenerated {
+        backend_id: BackendId,
         thread_id: ThreadId,
         request_id: Uuid,
         trigger: RecapTrigger,

@@ -212,6 +212,19 @@ impl Debug for ApiKeyAuth {
     }
 }
 
+/// Account metadata from the selected workload identity exchange.
+pub enum WorkloadIdentityAccount {
+    Chatgpt {
+        principal_id: String,
+        workspace_id: String,
+        email: Option<String>,
+    },
+    Api {
+        service_account_id: String,
+        project_id: String,
+    },
+}
+
 #[derive(Debug, Clone)]
 pub struct ChatgptAuth {
     state: ChatgptAuthState,
@@ -1199,11 +1212,16 @@ pub async fn login_with_access_token(
     )
 }
 
+#[derive(Debug, Error)]
+#[error("{0}")]
+struct WorkspaceDenied(String);
+
 fn ensure_auth_workspace_allowed(
     expected_workspace_ids: Option<&[String]>,
     account_id: &str,
 ) -> std::io::Result<()> {
     crate::server::ensure_workspace_account_allowed(expected_workspace_ids, account_id)
+        .map_err(WorkspaceDenied)
         .map_err(|message| std::io::Error::new(std::io::ErrorKind::PermissionDenied, message))
 }
 
@@ -1337,10 +1355,24 @@ impl AuthConfig {
 
     /// Applies the mode filter to the selected source before hydrating its credentials.
     /// A disallowed stored login or `CODEX_ACCESS_TOKEN` returns no credentials.
-    pub async fn load_auth_with_modes(
+    pub fn load_auth_with_modes(
         &self,
         enable_codex_api_key_env: bool,
         allowed_auth_modes: Option<&[AuthMode]>,
+    ) -> impl std::future::Future<Output = std::io::Result<Option<CodexAuth>>> + Send {
+        self.load_auth_with_cached_auth(
+            enable_codex_api_key_env,
+            allowed_auth_modes,
+            /*cached_auth*/ None,
+        )
+    }
+
+    /// Reloads the selected source, reusing hydrated metadata only for an unchanged credential.
+    pub async fn load_auth_with_cached_auth(
+        &self,
+        enable_codex_api_key_env: bool,
+        allowed_auth_modes: Option<&[AuthMode]>,
+        cached_auth: Option<&CodexAuth>,
     ) -> std::io::Result<Option<CodexAuth>> {
         let allowed_login_methods = self.allowed_login_methods();
         let workspaces = self.effective_chatgpt_workspaces();
@@ -1356,11 +1388,18 @@ impl AuthConfig {
             self.keyring_backend_kind,
             agent_identity_authapi_base_url.as_deref(),
             &self.auth_route_config,
-            /*cached_auth*/ None,
+            cached_auth,
             allowed_auth_modes,
         )
-        .await?;
-        Ok(auth.filter(|auth| self.allows_auth(auth)))
+        .await;
+        if cached_auth.is_some()
+            && let Err(error) = &auth
+            && let Some(cause) = error.get_ref()
+            && cause.is::<WorkspaceDenied>()
+        {
+            return Ok(None);
+        }
+        Ok(auth?.filter(|auth| self.allows_auth(auth)))
     }
 
     fn allowed_login_methods(&self) -> Vec<ForcedLoginMethod> {
@@ -3343,6 +3382,27 @@ impl AuthManager {
 
     pub fn is_workload_identity_selected(&self) -> bool {
         self.workload_identity_selected
+    }
+
+    /// Returns cached workload identity account details without refreshing credentials.
+    pub fn workload_identity_account(&self) -> Option<WorkloadIdentityAccount> {
+        if !self.is_workload_identity_selected() {
+            return None;
+        }
+
+        let auth = self.auth_cached()?;
+        if let Some(metadata) = auth.api_workload_identity() {
+            return Some(WorkloadIdentityAccount::Api {
+                service_account_id: metadata.user_id.clone(),
+                project_id: metadata.api_project_id.clone(),
+            });
+        }
+
+        Some(WorkloadIdentityAccount::Chatgpt {
+            principal_id: auth.get_chatgpt_user_id()?,
+            workspace_id: auth.get_account_id()?,
+            email: auth.get_account_email(),
+        })
     }
 
     pub fn is_external_chatgpt_auth_active(&self) -> bool {

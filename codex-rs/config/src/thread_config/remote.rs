@@ -176,6 +176,7 @@ fn model_provider_from_proto(
         name: provider.name,
         base_url: provider.base_url,
         model_catalog_url: provider.model_catalog_url.map(Into::into),
+        usage_url: provider.usage_url.map(Into::into),
         env_key: provider.env_key,
         env_key_instructions: provider.env_key_instructions,
         experimental_bearer_token: provider.experimental_bearer_token.map(Into::into),
@@ -221,6 +222,7 @@ fn model_provider_to_proto(
         name,
         base_url,
         model_catalog_url,
+        usage_url,
         env_key,
         env_key_instructions,
         experimental_bearer_token,
@@ -252,6 +254,7 @@ fn model_provider_to_proto(
         name,
         base_url,
         model_catalog_url: model_catalog_url.map(RedactedString::into_inner),
+        usage_url: usage_url.map(RedactedString::into_inner),
         credential_file: credential_file.map(|path| path.to_string_lossy().into_owned()),
         env_key,
         env_key_instructions,
@@ -362,6 +365,7 @@ mod tests {
     use codex_protocol::config_types::ModelProviderAuthInfo;
     use codex_utils_absolute_path::AbsolutePathBuf;
     use pretty_assertions::assert_eq;
+    use prost::Message;
     use tonic::Request;
     use tonic::Response;
     use tonic::Status;
@@ -476,6 +480,8 @@ mod tests {
         expected.credential_file = Some(workspace_dir().join("adc.json").into_path_buf());
         expected.auth = None;
         expected.experimental_bearer_token = Some("synthetic-provider-token".into());
+        expected.stream_retry_deadline_ms = Some(600_000);
+        expected.stream_retry_interval_ms = Some(15_000);
         for capabilities in [
             None,
             Some(ModelProviderCapabilities::default()),
@@ -491,6 +497,8 @@ mod tests {
             expected.capabilities = capabilities;
             let proto = model_provider_to_proto("local", expected.clone());
             assert!(proto.supports_standalone_web_search);
+            let proto = proto::ModelProvider::decode(proto.encode_to_vec().as_slice())
+                .expect("decode model provider");
             let (id, actual) = model_provider_from_proto(proto).expect("model provider from proto");
             assert_eq!(id, "local");
             assert_eq!(actual, expected);
@@ -498,9 +506,10 @@ mod tests {
     }
 
     #[test]
-    fn model_provider_proto_defaults_standalone_web_search_to_false() {
+    fn model_provider_proto_defaults_missing_fields() {
         let expected = ModelProviderInfo {
             supports_standalone_web_search: false,
+            usage_url: None,
             ..expected_provider()
         };
         let proto = model_provider_to_proto("local", expected.clone());
@@ -525,6 +534,7 @@ mod tests {
                             model_catalog_url: Some(
                                 "http://127.0.0.1:8061/api/codex/models".to_string(),
                             ),
+                            usage_url: Some("http://127.0.0.1:8061/api/codex/usage/me".to_string()),
                             capabilities: Some(proto::ModelProviderCapabilities {
                                 cyber_access_programs: Some(true),
                             }),
@@ -604,6 +614,7 @@ mod tests {
             name: "Local".to_string(),
             base_url: Some("http://127.0.0.1:8061/api/codex".to_string()),
             model_catalog_url: Some("http://127.0.0.1:8061/api/codex/models".into()),
+            usage_url: Some("http://127.0.0.1:8061/api/codex/usage/me".into()),
             env_key: None,
             env_key_instructions: None,
             experimental_bearer_token: None,

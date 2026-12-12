@@ -121,18 +121,20 @@ impl ChatWidget {
 
     /// Re-anchor the local daemon's sandbox at the session cwd. A profile ID
     /// cannot carry extra runtime roots or permissions from a remote executor.
-    pub(crate) fn diff_permission_profile(&self) -> Option<String> {
+    pub(super) fn local_workspace_permissions(
+        &self,
+    ) -> Option<&crate::legacy_core::config::Permissions> {
         if !self.remote_connection.as_ref()?.is_local_daemon {
             return None;
         }
-        let matches_workspace = match &self.primary_environment_cwd {
+        let matches_workspace = match &self.default_environment_cwd {
             // History and inferred sessions can borrow another thread's settings.
-            Some(primary) => {
+            Some(only) => {
                 self.thread_settings_confirmed
                     && !self.read_only_history
-                    && primary.is_server_local
-                    && primary.cwd_is_only_root
-                    && primary.path.to_path_buf() == self.session_cwd().to_path_buf()
+                    && only.is_server_local
+                    && only.cwd_is_only_root
+                    && only.path.to_path_buf() == self.session_cwd().to_path_buf()
             }
             // Before thread creation, the TUI only has the startup workspace.
             None => {
@@ -156,8 +158,11 @@ impl ChatWidget {
         {
             return None;
         }
-        self.config
-            .permissions
+        Some(&self.config.permissions)
+    }
+
+    pub(crate) fn diff_permission_profile(&self) -> Option<String> {
+        self.local_workspace_permissions()?
             .active_permission_profile()
             .map(|profile| profile.id)
     }
@@ -253,6 +258,9 @@ impl ChatWidget {
         cmd: SlashCommand,
         source: SlashCommandDispatchSource,
     ) {
+        if cmd == SlashCommand::Pets && !self.pets_enabled() {
+            return;
+        }
         if !self.ensure_slash_command_allowed_in_side_conversation(cmd) {
             return;
         }
@@ -286,6 +294,14 @@ impl ChatWidget {
         match cmd {
             SlashCommand::Daybreak => {
                 if !self.config.features.enabled(Feature::CliDaybreak) {
+                    return;
+                }
+                let (model, _) = self.selected_model_and_effort();
+                if self.model_requires_daybreak(&model) {
+                    self.add_info_message(
+                        format!("{model} requires Daybreak. Use /model to choose a model with Standard access."),
+                        /*hint*/ None,
+                    );
                     return;
                 }
                 if !self.daybreak_enabled {
@@ -466,6 +482,9 @@ impl ChatWidget {
             SlashCommand::Side | SlashCommand::Btw => {
                 self.request_empty_side_conversation(cmd);
             }
+            SlashCommand::Dot => self
+                .app_event_tx
+                .send(AppEvent::Dot(crate::dot::Event::Open(None))),
             SlashCommand::Agents => {
                 self.app_event_tx.send(AppEvent::OpenAgentsOverview);
             }
@@ -651,7 +670,15 @@ impl ChatWidget {
                 self.add_connectors_output();
             }
             SlashCommand::Plugins => {
-                self.add_plugins_output();
+                if self.thread_params_mode == crate::ThreadParamsMode::Cloud
+                    && self.config.features.enabled(Feature::Plugins)
+                {
+                    self.open_cloud_plugins_popup();
+                    self.defer_input_until_settings_applied();
+                    self.app_event_tx.send(AppEvent::RefreshPluginMentions);
+                } else {
+                    self.add_plugins_output();
+                }
             }
             SlashCommand::Rollout => {
                 if let Some(path) = self.rollout_path() {
@@ -711,6 +738,9 @@ impl ChatWidget {
         args: String,
         text_elements: Vec<TextElement>,
     ) {
+        if cmd == SlashCommand::Pets && !self.pets_enabled() {
+            return;
+        }
         if !self.ensure_slash_command_allowed_in_side_conversation(cmd) {
             return;
         }
@@ -1335,6 +1365,8 @@ impl ChatWidget {
             plugins_command_enabled: self.config.features.enabled(Feature::Plugins),
             token_activity_command_enabled: self.has_codex_backend_auth,
             goal_command_enabled: self.config.features.enabled(Feature::Goals),
+            pets_command_enabled: self.pets_enabled(),
+            dots_enabled: self.config.features.enabled(Feature::TuiDots),
             service_tier_commands_enabled: !self.current_model_service_tier_commands().is_empty(),
             daybreak_command_description: self.daybreak_command_description(),
             voice_command_enabled: self.realtime_conversation_available_for_thread,
@@ -1415,6 +1447,7 @@ impl ChatWidget {
             | SlashCommand::Side
             | SlashCommand::Btw
             | SlashCommand::Keymap
+            | SlashCommand::Dot
             | SlashCommand::Agents
             | SlashCommand::MultiAgents
             | SlashCommand::Permissions

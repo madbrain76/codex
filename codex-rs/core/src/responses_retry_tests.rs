@@ -5,23 +5,64 @@ use super::ResponsesStreamRetryState;
 use super::handle_response_stream_error;
 use super::is_transient_provider_outage;
 use super::log_retry;
+use super::should_report_first_websocket_retry;
 use crate::realtime_history::RealtimeHistoryState;
 use crate::session::step_context::StepContext;
 use crate::session::tests::make_session_and_context;
+use codex_analytics::CompactionPhase;
 use codex_http_client::RetryAfter;
 use codex_model_provider::create_model_provider;
 use codex_model_provider_info::ModelProviderInfo;
 use codex_protocol::error::CodexErr;
 use codex_protocol::error::CodexErrorDetails;
+use codex_protocol::error::RetryLimitReachedError;
 use codex_protocol::error::UnexpectedResponseError;
+use http::StatusCode;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
 use tracing_test::internal::MockWriter;
 
+// Debug builds also notify on short reconnects. Exercise the release decision directly.
+#[tokio::test(start_paused = true)]
+async fn first_websocket_retry_notice_requires_a_long_server_delay() {
+    let limit = |status| {
+        CodexErr::RetryLimit(RetryLimitReachedError {
+            status,
+            request_id: None,
+        })
+    };
+    let delay = Duration::from_secs(10);
+    let deadline = RetryAfter::from_delay(delay).expect("valid deadline");
+    let err = limit(StatusCode::TOO_MANY_REQUESTS);
+    assert!(!should_report_first_websocket_retry(&err, delay));
+    let err = err.with_retry_after(deadline);
+    assert!(should_report_first_websocket_retry(&err, delay));
+    assert!(should_report_first_websocket_retry(
+        &CodexErr::ServerOverloaded.with_retry_after(deadline),
+        delay
+    ));
+    for other in [
+        limit(StatusCode::SERVICE_UNAVAILABLE),
+        CodexErr::QuotaExceeded,
+    ] {
+        assert!(!should_report_first_websocket_retry(
+            &other.with_retry_after(deadline),
+            delay
+        ));
+    }
+    tokio::time::advance(Duration::from_millis(1)).await;
+    assert!(!should_report_first_websocket_retry(
+        &err,
+        err.retry_delay(/*retry_count*/ 1).expect("server advice")
+    ));
+}
+
+#[test_case::test_case(ResponsesStreamRequest::Sampling; "sampling")]
+#[test_case::test_case(ResponsesStreamRequest::LocalCompaction(CompactionPhase::PreTurn); "local compaction")]
 #[tokio::test]
-async fn sampling_retry_logs_stream_error_context() {
+async fn retry_logs_context_without_provider_details(request: ResponsesStreamRequest) {
     let (_session, turn_context) = make_session_and_context().await;
     let buffer: &'static std::sync::Mutex<Vec<u8>> =
         Box::leak(Box::new(std::sync::Mutex::new(Vec::new())));
@@ -32,10 +73,20 @@ async fn sampling_retry_logs_stream_error_context() {
         .finish();
     let _subscriber_guard = tracing::subscriber::set_default(subscriber);
 
+    let err = CodexErr::UnexpectedStatus(UnexpectedResponseError {
+        status: StatusCode::BAD_GATEWAY,
+        body: "private response body".into(),
+        user_message: None,
+        url: Some("https://provider.test/responses?api_key=private-key".into()),
+        cf_ray: None,
+        request_id: None,
+        identity_authorization_error: None,
+        identity_error_code: None,
+    });
     log_retry(
-        ResponsesStreamRequest::Sampling,
+        request,
         &turn_context,
-        &CodexErr::Stream("websocket closed by server before response.completed".to_string()),
+        &err,
         /*retries*/ 2,
         /*max_retries*/ 5,
         Duration::from_secs(1),
@@ -48,13 +99,15 @@ async fn sampling_retry_logs_stream_error_context() {
             .clone(),
     )
     .expect("retry log should be valid utf-8");
-    assert!(logs.contains("stream disconnected - retrying sampling request"));
+    assert!(logs.contains(&format!("request={request:?}")));
     assert!(logs.contains(&format!("turn_id={}", turn_context.sub_id)));
     assert!(logs.contains("retries=2"));
     assert!(logs.contains("max_retries=5"));
-    assert!(logs.contains(
-        "sampling_error=stream disconnected before completion: websocket closed by server before response.completed"
-    ));
+    assert!(logs.contains("delay=1s"));
+    assert!(logs.contains("error_kind=\"unexpected_status\""));
+    assert!(logs.contains("http_status_code=502"));
+    assert!(!logs.contains("private-key"));
+    assert!(!logs.contains("private response body"));
 }
 
 /// Time spent reporting a retry must count toward the server's original deadline.
@@ -82,7 +135,6 @@ async fn stream_retry_preserves_deadline_across_delayed_notification() {
     let history_guard = session.realtime_history.as_ref().unwrap().lock().await;
     let retry = handle_response_stream_error(
         &mut retry_state,
-        /*max_retries*/ 2,
         CodexErr::InternalServerError.with_retry_after(advice),
         &mut client_session,
         &session,
@@ -138,7 +190,6 @@ async fn sampling_retry_polls_until_provider_retry_deadline_expires() {
         let err = CodexErr::Stream(NON_FINITE_LOGITS.to_string());
         let retry = handle_response_stream_error(
             &mut retry_state,
-            /*max_retries*/ 5,
             err,
             &mut client_session,
             &session,
@@ -175,7 +226,6 @@ async fn provider_retry_deadline_covers_unavailable_without_retry_advice() {
     for attempt in 1..=3 {
         let retry = handle_response_stream_error(
             &mut retry_state,
-            /*max_retries*/ 5,
             CodexErr::ServerOverloaded,
             &mut client_session,
             &session,
@@ -188,7 +238,6 @@ async fn provider_retry_deadline_covers_unavailable_without_retry_advice() {
 
     let result = handle_response_stream_error(
         &mut retry_state,
-        /*max_retries*/ 5,
         CodexErr::ServerOverloaded,
         &mut client_session,
         &session,
@@ -219,7 +268,6 @@ async fn provider_retry_deadline_ignores_rejected_requests() {
     let err = CodexErr::InvalidRequest("unsupported parameter".to_string());
     let result = handle_response_stream_error(
         &mut retry_state,
-        /*max_retries*/ 5,
         err,
         &mut client_session,
         &session,
@@ -266,7 +314,6 @@ async fn unconfigured_provider_retries_service_unavailable_by_default() {
     });
     let result = handle_response_stream_error(
         &mut retry_state,
-        /*max_retries*/ 5,
         err,
         &mut client_session,
         &session,

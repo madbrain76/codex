@@ -8,6 +8,10 @@ use std::path::PathBuf;
 
 #[derive(Args, Clone, Debug, Default)]
 pub struct SharedCliOptions {
+    /// Captured at the command boundary before dedicated flags expand into overrides.
+    #[arg(skip)]
+    pub override_usage: crate::OverrideUsage,
+
     /// Optional image(s) to attach to the initial prompt.
     #[arg(
         long = "image",
@@ -98,10 +102,12 @@ impl SharedCliOptions {
     }
 
     pub fn inherit_exec_root_options(&mut self, root: &Self) {
+        self.override_usage.clone_from(&root.override_usage);
         let self_selected_sandbox_mode = self.sandbox_mode.is_some()
             || self.auto_review
             || self.dangerously_bypass_approvals_and_sandbox;
         let Self {
+            override_usage: _,
             images,
             model,
             oss,
@@ -117,6 +123,7 @@ impl SharedCliOptions {
             wol_mac,
         } = self;
         let Self {
+            override_usage: _,
             images: root_images,
             model: root_model,
             oss: root_oss,
@@ -177,6 +184,7 @@ impl SharedCliOptions {
             || subcommand.auto_review
             || subcommand.dangerously_bypass_approvals_and_sandbox;
         let Self {
+            override_usage: _,
             images,
             model,
             oss,

@@ -87,10 +87,12 @@ pub struct ModelProvider {
     pub credential_file: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "23")]
     pub capabilities: ::core::option::Option<ModelProviderCapabilities>,
-    #[prost(uint64, optional, tag = "24")]
-    pub stream_retry_deadline_ms: ::core::option::Option<u64>,
+    #[prost(string, optional, tag = "24")]
+    pub usage_url: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(uint64, optional, tag = "25")]
     pub stream_retry_interval_ms: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "26")]
+    pub stream_retry_deadline_ms: ::core::option::Option<u64>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ModelProviderCapabilities {

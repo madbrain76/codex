@@ -77,6 +77,7 @@ pub struct ImageGenerationSettings {
     pub provider: codex_model_provider_info::ModelProviderInfo,
     pub http_client_factory: codex_http_client::HttpClientFactory,
     pub gif_enabled: bool,
+    pub per_environment_context: bool,
     pub deferred: bool,
 }
 
@@ -162,7 +163,7 @@ pub enum AuthCredentialsStoreMode {
     Ephemeral,
 }
 
-/// Determine where Codex should store and read MCP credentials.
+/// Local MCP OAuth credential storage policy.
 #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum OAuthCredentialsStoreMode {
@@ -177,6 +178,8 @@ pub enum OAuthCredentialsStoreMode {
     File,
     /// Keyring when available, otherwise fail.
     Keyring,
+    /// Skip local MCP OAuth credential storage and login. Use credentials supplied by the host.
+    Disabled,
 }
 
 /// Determine how auth credentials should use keyring-backed storage.
@@ -641,6 +644,8 @@ pub struct OtelTlsConfig {
 #[serde(rename_all = "kebab-case")]
 pub enum OtelExporterKind {
     None,
+    /// Binary OTLP/HTTP to the managed inference gateway using its saved OAuth login.
+    Gateway,
     Statsig,
     OtlpHttp {
         endpoint: String,
@@ -659,6 +664,16 @@ pub enum OtelExporterKind {
         #[serde(default)]
         tls: Option<OtelTlsConfig>,
     },
+}
+
+impl OtelExporterKind {
+    /// Explicit OTLP destinations still require separate opt-ins for content logging.
+    pub fn is_explicit_otlp(&self) -> bool {
+        match self {
+            Self::Gateway | Self::OtlpHttp { .. } | Self::OtlpGrpc { .. } => true,
+            Self::None | Self::Statsig => false,
+        }
+    }
 }
 
 /// OTEL settings loaded from config.toml. Fields are optional so we can apply defaults.
@@ -745,20 +760,12 @@ impl Default for OtelConfig {
 impl OtelConfig {
     /// Response text requires a separate opt-in and an explicit OTLP log destination.
     pub fn agent_response_logging_enabled(&self) -> bool {
-        self.log_agent_responses
-            && matches!(
-                self.exporter,
-                OtelExporterKind::OtlpHttp { .. } | OtelExporterKind::OtlpGrpc { .. }
-            )
+        self.log_agent_responses && self.exporter.is_explicit_otlp()
     }
 
     /// Assessment text requires an explicit opt-in and an OTLP log destination.
     pub fn guardian_assessment_logging_enabled(&self) -> bool {
-        self.log_guardian_assessments
-            && matches!(
-                self.exporter,
-                OtelExporterKind::OtlpHttp { .. } | OtelExporterKind::OtlpGrpc { .. }
-            )
+        self.log_guardian_assessments && self.exporter.is_explicit_otlp()
     }
 }
 
@@ -929,6 +936,19 @@ pub enum BuiltinStatusLine {
     Default,
 }
 
+fn deserialize_max_conversation_width<'de, D>(deserializer: D) -> Result<Option<u16>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let width = Option::<u16>::deserialize(deserializer)?;
+    if width.is_some_and(|width| width < 20) {
+        return Err(serde::de::Error::custom(
+            "tui.max_conversation_width must be at least 20 columns",
+        ));
+    }
+    Ok(width)
+}
+
 /// Collection of settings that are specific to the TUI.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default, JsonSchema)]
 #[schemars(deny_unknown_fields)]
@@ -1005,6 +1025,12 @@ pub struct Tui {
     /// Summarize tool calls and collapse completed turns in the full-screen transcript. Defaults to `true`.
     #[serde(default = "default_true")]
     pub collapse_turn_details: bool,
+
+    /// Maximum width of the conversation and prompt box, in terminal columns.
+    /// Unset uses the available width. Raw inline scrollback keeps native terminal wrapping.
+    #[serde(default, deserialize_with = "deserialize_max_conversation_width")]
+    #[schemars(range(min = 20, max = 65535))]
+    pub max_conversation_width: Option<u16>,
 
     /// Preferred docked sidebar width as a percentage of the terminal. Defaults to one third.
     #[serde(default)]
@@ -1242,12 +1268,14 @@ pub struct PluginConfig {
 ///
 /// This intentionally excludes transport settings: plugin manifests own how the
 /// MCP server is launched, while host config owns enablement, auth, and tool policy.
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, JsonSchema)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Default, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct PluginMcpServerConfig {
-    /// When `false`, Codex skips initializing this plugin MCP server.
-    #[serde(default = "default_enabled")]
-    pub enabled: bool,
+    /// For an enabled plugin, `true` turns on the server even if the plugin's
+    /// `.mcp.json` disables it. `false` turns it off. Omission preserves the
+    /// bundled value. Auth and tool restrictions still apply.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
 
     /// Retired EMA overlays must disable the server instead of losing their auth policy.
     #[serde(
@@ -1274,19 +1302,6 @@ pub struct PluginMcpServerConfig {
     /// Per-tool policy settings keyed by tool name.
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub tools: HashMap<String, McpServerToolConfig>,
-}
-
-impl Default for PluginMcpServerConfig {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            has_unsupported_ema_auth: false,
-            default_tools_approval_mode: None,
-            enabled_tools: None,
-            disabled_tools: None,
-            tools: HashMap::new(),
-        }
-    }
 }
 
 fn unsupported_plugin_ema_auth<'de, D>(deserializer: D) -> Result<bool, D::Error>
