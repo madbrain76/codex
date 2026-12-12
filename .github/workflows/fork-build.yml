@@ -6,6 +6,11 @@ on:
     tags: ["fork-v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      linux_only:
+        description: Build and publish Linux only
+        type: boolean
+        default: false
   repository_dispatch:
     types: [fork-build]
 
@@ -102,7 +107,9 @@ jobs:
 
   windows-cli:
     name: Windows CLI package
-    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[linux-only]') }}
+    if: >-
+      ${{ inputs.linux_only != true
+          && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[linux-only]')) }}
     runs-on: windows-latest
     timeout-minutes: 180
     defaults:
