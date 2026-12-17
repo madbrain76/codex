@@ -65,6 +65,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes libcap-dev
+      - uses: ./.github/actions/setup-rusty-v8
+        with:
+          target: x86_64-unknown-linux-gnu
       - name: Assemble Codex package
         working-directory: .
         env:
@@ -134,6 +137,9 @@ jobs:
             ~\.cargo\git\db
             codex-rs\target
           key: fork-build-windows-${{ hashFiles('codex-rs/Cargo.lock') }}
+      - uses: ./.github/actions/setup-rusty-v8
+        with:
+          target: x86_64-pc-windows-msvc
       - name: Assemble Codex package
         working-directory: .
         shell: pwsh
