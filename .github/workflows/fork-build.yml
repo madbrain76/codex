@@ -11,6 +11,10 @@ on:
         description: Build and publish Linux only
         type: boolean
         default: false
+      windows_only:
+        description: Build and publish Windows only
+        type: boolean
+        default: false
   repository_dispatch:
     types: [fork-build]
 
@@ -24,6 +28,9 @@ concurrency:
 jobs:
   linux-cli:
     name: Linux CLI build and focused tests
+    if: >-
+      ${{ inputs.windows_only != true
+          && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[windows-only]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     defaults:
@@ -171,8 +178,9 @@ jobs:
     needs: [linux-cli, windows-cli]
     if: >-
       ${{ !cancelled()
-          && needs.linux-cli.result == 'success'
+          && (needs.linux-cli.result == 'success' || needs.linux-cli.result == 'skipped')
           && (needs.windows-cli.result == 'success' || needs.windows-cli.result == 'skipped')
+          && (needs.linux-cli.result == 'success' || needs.windows-cli.result == 'success')
           && github.event_name != 'pull_request'
           && github.repository == 'madbrain76/codex'
           && github.ref == 'refs/heads/main' }}
@@ -188,11 +196,20 @@ jobs:
           path: release
       - env:
           GH_TOKEN: ${{ github.token }}
+          LINUX_RESULT: ${{ needs.linux-cli.result }}
           WINDOWS_RESULT: ${{ needs.windows-cli.result }}
         run: |
           tag=fork-latest
+          linux_asset=codex-package-x86_64-unknown-linux-gnu.tar.gz
           windows_asset=codex-package-x86_64-pc-windows-msvc.zip
-          assets=(release/codex-package-x86_64-unknown-linux-gnu.tar.gz)
+          if [[ "$LINUX_RESULT" == skipped ]]; then
+            gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$linux_asset"
+            linux_sha=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)
+            gh release upload "$tag" "release/$windows_asset" --clobber
+            gh release edit "$tag" --notes "Linux built from ${linux_sha}. Windows built from ${GITHUB_SHA}."
+            exit 0
+          fi
+          assets=("release/$linux_asset")
           notes="Built by the passing fork-build workflow from ${GITHUB_SHA}."
           if [[ "$WINDOWS_RESULT" == success ]]; then
             assets+=("release/$windows_asset")
