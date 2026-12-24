@@ -295,7 +295,7 @@ checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
 
 [[package]]
 name = "app_test_support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -1972,7 +1972,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-graph-store"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-state",
@@ -1987,7 +1987,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-identity"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2007,7 +2007,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-message-board-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2030,7 +2030,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-message-board-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-agent-message-board-client",
  "codex-config",
@@ -2049,7 +2049,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-message-board-host"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "chrono",
  "codex-agent-message-board-client",
@@ -2066,7 +2066,7 @@ dependencies = [
 
 [[package]]
 name = "codex-agent-roles"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-config",
  "codex-file-system",
@@ -2079,7 +2079,7 @@ dependencies = [
 
 [[package]]
 name = "codex-analytics"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-app-server-protocol",
  "codex-features",
@@ -2108,7 +2108,7 @@ dependencies = [
 
 [[package]]
 name = "codex-ansi-escape"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "ansi-to-tui",
  "pretty_assertions",
@@ -2119,7 +2119,7 @@ dependencies = [
 
 [[package]]
 name = "codex-api"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "assert_matches",
@@ -2160,7 +2160,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "app_test_support",
@@ -2250,7 +2250,6 @@ dependencies = [
  "futures",
  "hmac 0.12.1",
  "http 1.4.0",
- "image",
  "insta",
  "keyring",
  "libc",
@@ -2288,7 +2287,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-api",
  "codex-app-server",
@@ -2310,6 +2309,7 @@ dependencies = [
  "codex-protocol",
  "codex-uds",
  "codex-utils-absolute-path",
+ "codex-utils-path-uri",
  "color-eyre",
  "futures",
  "h2",
@@ -2329,7 +2329,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-daemon"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "blake3",
@@ -2362,7 +2362,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-protocol"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2400,11 +2400,11 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-protocol-noop-macros"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 
 [[package]]
 name = "codex-app-server-remote-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-app-server-protocol",
  "codex-uds",
@@ -2424,7 +2424,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-test-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "clap",
@@ -2447,7 +2447,7 @@ dependencies = [
 
 [[package]]
 name = "codex-app-server-transport"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -2498,7 +2498,7 @@ dependencies = [
 
 [[package]]
 name = "codex-apply-patch"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -2519,7 +2519,7 @@ dependencies = [
 
 [[package]]
 name = "codex-arg0"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-apply-patch",
@@ -2527,7 +2527,6 @@ dependencies = [
  "codex-exec-server",
  "codex-install-context",
  "codex-linux-sandbox",
- "codex-process-hardening",
  "codex-sandboxing",
  "codex-utils-absolute-path",
  "codex-utils-cargo-bin",
@@ -2544,7 +2543,7 @@ dependencies = [
 
 [[package]]
 name = "codex-async-utils"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "rand 0.9.3",
@@ -2554,7 +2553,7 @@ dependencies = [
 
 [[package]]
 name = "codex-attachment-store"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "serde",
@@ -2564,7 +2563,7 @@ dependencies = [
 
 [[package]]
 name = "codex-aws-auth"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "aws-config",
  "aws-credential-types",
@@ -2590,7 +2589,7 @@ dependencies = [
 
 [[package]]
 name = "codex-backend-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2617,7 +2616,7 @@ dependencies = [
 
 [[package]]
 name = "codex-backend-openapi-models"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "serde",
  "serde_json",
@@ -2626,7 +2625,7 @@ dependencies = [
 
 [[package]]
 name = "codex-build-info"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-install-context",
  "pretty_assertions",
@@ -2639,7 +2638,7 @@ dependencies = [
 
 [[package]]
 name = "codex-bwrap"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "cc",
  "libc",
@@ -2648,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "codex-chatgpt"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2672,7 +2671,7 @@ dependencies = [
 
 [[package]]
 name = "codex-cli"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "app_test_support",
@@ -2712,6 +2711,7 @@ dependencies = [
  "codex-model-provider",
  "codex-models-manager",
  "codex-multi-env-copy-file",
+ "codex-network-proxy",
  "codex-plugin",
  "codex-protocol",
  "codex-responses-api-proxy",
@@ -2767,6 +2767,7 @@ dependencies = [
  "tracing-subscriber",
  "unicode-segmentation",
  "url",
+ "uuid",
  "vt100",
  "which 8.0.0",
  "windows-sys 0.61.2",
@@ -2776,7 +2777,7 @@ dependencies = [
 
 [[package]]
 name = "codex-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-http-client",
  "eventsource-stream",
@@ -2790,7 +2791,7 @@ dependencies = [
 
 [[package]]
 name = "codex-cloud-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -2816,12 +2817,13 @@ dependencies = [
  "tonic-prost",
  "tower",
  "tracing",
+ "tracing-subscriber",
  "url",
 ]
 
 [[package]]
 name = "codex-cloud-config"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2851,7 +2853,7 @@ dependencies = [
 
 [[package]]
 name = "codex-code-mode"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-code-mode-protocol",
  "codex-http-client",
@@ -2875,7 +2877,7 @@ dependencies = [
 
 [[package]]
 name = "codex-code-mode-host"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -2907,7 +2909,7 @@ dependencies = [
 
 [[package]]
 name = "codex-code-mode-protocol"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "glob",
@@ -2926,13 +2928,14 @@ dependencies = [
 
 [[package]]
 name = "codex-code-mode-runtime"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-code-mode-protocol",
  "codex-plugin-host",
  "codex-protocol",
  "codex-utils-audio",
+ "codex-utils-json-equality",
  "codex-utils-output-truncation",
  "codex-utils-string",
  "deno_core_icudata",
@@ -2950,11 +2953,11 @@ dependencies = [
 
 [[package]]
 name = "codex-collaboration-mode-templates"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 
 [[package]]
 name = "codex-config"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3009,7 +3012,7 @@ dependencies = [
 
 [[package]]
 name = "codex-config-schema"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "clap",
@@ -3018,7 +3021,7 @@ dependencies = [
 
 [[package]]
 name = "codex-connectors"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-config",
@@ -3040,7 +3043,7 @@ dependencies = [
 
 [[package]]
 name = "codex-connectors-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-connectors",
  "codex-core-plugins",
@@ -3054,7 +3057,7 @@ dependencies = [
 
 [[package]]
 name = "codex-context-fragments"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-protocol-test-support",
@@ -3065,7 +3068,7 @@ dependencies = [
 
 [[package]]
 name = "codex-core"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -3132,6 +3135,7 @@ dependencies = [
  "codex-rollout-trace",
  "codex-runtime-agent-instance",
  "codex-sandboxing",
+ "codex-secrets",
  "codex-shell-command",
  "codex-skills",
  "codex-skills-extension",
@@ -3231,7 +3235,7 @@ dependencies = [
 
 [[package]]
 name = "codex-core-api"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-analytics",
  "codex-app-server-protocol",
@@ -3255,9 +3259,10 @@ dependencies = [
 
 [[package]]
 name = "codex-core-plugin-common"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-absolute-path",
+ "codex-utils-path",
  "semver",
  "serde",
  "serde_json",
@@ -3266,7 +3271,7 @@ dependencies = [
 
 [[package]]
 name = "codex-core-plugins"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3328,7 +3333,7 @@ dependencies = [
 
 [[package]]
 name = "codex-diagnostics"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "libc",
  "pretty_assertions",
@@ -3336,7 +3341,7 @@ dependencies = [
 
 [[package]]
 name = "codex-direct-tool-timing"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-critical-path",
  "pretty_assertions",
@@ -3347,7 +3352,7 @@ dependencies = [
 
 [[package]]
 name = "codex-environment-id"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-protocol",
@@ -3361,7 +3366,7 @@ dependencies = [
 
 [[package]]
 name = "codex-exec"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -3417,7 +3422,7 @@ dependencies = [
 
 [[package]]
 name = "codex-exec-server"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -3447,6 +3452,7 @@ dependencies = [
  "codex-utils-absolute-path",
  "codex-utils-cargo-bin",
  "codex-utils-home-dir",
+ "codex-utils-path",
  "codex-utils-path-uri",
  "codex-utils-process",
  "codex-utils-pty",
@@ -3493,7 +3499,7 @@ dependencies = [
 
 [[package]]
 name = "codex-exec-server-cli"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "assert_matches",
@@ -3537,7 +3543,7 @@ dependencies = [
 
 [[package]]
 name = "codex-exec-server-protocol"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-file-system",
@@ -3555,7 +3561,7 @@ dependencies = [
 
 [[package]]
 name = "codex-exec-server-test-support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-exec-server",
@@ -3570,7 +3576,7 @@ dependencies = [
 
 [[package]]
 name = "codex-execpolicy"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "clap",
@@ -3589,7 +3595,7 @@ dependencies = [
 
 [[package]]
 name = "codex-execpolicy-rules"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "caseless",
  "codex-utils-absolute-path",
@@ -3602,7 +3608,7 @@ dependencies = [
 
 [[package]]
 name = "codex-experimental-api-macros"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3611,7 +3617,7 @@ dependencies = [
 
 [[package]]
 name = "codex-extension-api"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-api",
  "codex-config",
@@ -3634,7 +3640,7 @@ dependencies = [
 
 [[package]]
 name = "codex-extension-items"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-absolute-path",
  "codex-utils-path-uri",
@@ -3648,7 +3654,7 @@ dependencies = [
 
 [[package]]
 name = "codex-external-agent-migration"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "chrono",
  "codex-analytics",
@@ -3679,7 +3685,7 @@ dependencies = [
 
 [[package]]
 name = "codex-features"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-network-policy-types",
  "codex-protocol",
@@ -3693,7 +3699,7 @@ dependencies = [
 
 [[package]]
 name = "codex-feedback"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3721,7 +3727,7 @@ dependencies = [
 
 [[package]]
 name = "codex-file-search"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "clap",
@@ -3738,7 +3744,7 @@ dependencies = [
 
 [[package]]
 name = "codex-file-system"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "bytes",
  "codex-protocol",
@@ -3752,7 +3758,7 @@ dependencies = [
 
 [[package]]
 name = "codex-file-watcher"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "notify",
  "pretty_assertions",
@@ -3763,7 +3769,7 @@ dependencies = [
 
 [[package]]
 name = "codex-git-attribution"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-backend-client",
  "codex-extension-api",
@@ -3780,7 +3786,7 @@ dependencies = [
 
 [[package]]
 name = "codex-git-utils"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3808,7 +3814,7 @@ dependencies = [
 
 [[package]]
 name = "codex-goal-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3833,7 +3839,7 @@ dependencies = [
 
 [[package]]
 name = "codex-guardian-context"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-context-fragments",
  "codex-history",
@@ -3849,7 +3855,7 @@ dependencies = [
 
 [[package]]
 name = "codex-guardian-reviewer"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-analytics",
@@ -3887,7 +3893,7 @@ dependencies = [
 
 [[package]]
 name = "codex-guardian-v2"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3933,7 +3939,7 @@ dependencies = [
 
 [[package]]
 name = "codex-guardian-v3"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3975,7 +3981,7 @@ dependencies = [
 
 [[package]]
 name = "codex-history"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-protocol",
@@ -3991,7 +3997,7 @@ dependencies = [
 
 [[package]]
 name = "codex-history-notes-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-analytics",
  "codex-client",
@@ -4019,7 +4025,7 @@ dependencies = [
 
 [[package]]
 name = "codex-home"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-extension-api",
  "codex-utils-absolute-path",
@@ -4031,7 +4037,7 @@ dependencies = [
 
 [[package]]
 name = "codex-hooks"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -4061,7 +4067,7 @@ dependencies = [
 
 [[package]]
 name = "codex-http-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "bytes",
  "codex-utils-cargo-bin",
@@ -4102,7 +4108,7 @@ dependencies = [
 
 [[package]]
 name = "codex-http-headers-helper"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-utils-process",
@@ -4115,7 +4121,7 @@ dependencies = [
 
 [[package]]
 name = "codex-image-generation-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-api",
@@ -4146,7 +4152,7 @@ dependencies = [
 
 [[package]]
 name = "codex-install-context"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-absolute-path",
  "codex-utils-home-dir",
@@ -4159,7 +4165,7 @@ dependencies = [
 
 [[package]]
 name = "codex-keyring-store"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "keyring",
  "pretty_assertions",
@@ -4170,7 +4176,7 @@ dependencies = [
 
 [[package]]
 name = "codex-linux-sandbox"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "async-lock",
  "clap",
@@ -4188,7 +4194,6 @@ dependencies = [
  "hickory-proto 0.26.3",
  "ignore",
  "indexmap 2.14.0",
- "landlock",
  "libc",
  "pretty_assertions",
  "rand 0.9.3",
@@ -4207,7 +4212,7 @@ dependencies = [
 
 [[package]]
 name = "codex-lmstudio"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-core",
  "codex-http-client",
@@ -4222,7 +4227,7 @@ dependencies = [
 
 [[package]]
 name = "codex-login"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4271,7 +4276,7 @@ dependencies = [
 
 [[package]]
 name = "codex-mcp"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -4301,6 +4306,7 @@ dependencies = [
  "codex-utils-path-uri",
  "codex-utils-plugins",
  "codex-utils-process",
+ "codex-utils-redacted-string",
  "futures",
  "http 1.4.0",
  "insta",
@@ -4327,7 +4333,7 @@ dependencies = [
 
 [[package]]
 name = "codex-mcp-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -4360,7 +4366,7 @@ dependencies = [
 
 [[package]]
 name = "codex-memories-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-core",
  "codex-extension-api",
@@ -4382,7 +4388,7 @@ dependencies = [
 
 [[package]]
 name = "codex-memories-read"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-shell-command",
@@ -4392,7 +4398,7 @@ dependencies = [
 
 [[package]]
 name = "codex-memories-write"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4432,7 +4438,7 @@ dependencies = [
 
 [[package]]
 name = "codex-mermaid"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "insta",
  "pretty_assertions",
@@ -4441,7 +4447,7 @@ dependencies = [
 
 [[package]]
 name = "codex-message-board"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "caseless",
@@ -4467,7 +4473,7 @@ dependencies = [
 
 [[package]]
 name = "codex-message-board-mcp"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -4500,7 +4506,7 @@ dependencies = [
 
 [[package]]
 name = "codex-message-history"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-config",
  "memchr",
@@ -4514,7 +4520,7 @@ dependencies = [
 
 [[package]]
 name = "codex-model-provider"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -4554,7 +4560,7 @@ dependencies = [
 
 [[package]]
 name = "codex-model-provider-info"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-client",
  "codex-http-client",
@@ -4572,7 +4578,7 @@ dependencies = [
 
 [[package]]
 name = "codex-models-manager"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "chrono",
  "codex-http-client",
@@ -4593,7 +4599,7 @@ dependencies = [
 
 [[package]]
 name = "codex-multi-env-copy-file"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-config",
@@ -4619,7 +4625,7 @@ dependencies = [
 
 [[package]]
 name = "codex-mxc-sandbox"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-network-proxy",
@@ -4639,7 +4645,7 @@ dependencies = [
 
 [[package]]
 name = "codex-network-policy-types"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "schemars 0.8.22",
  "serde",
@@ -4647,7 +4653,7 @@ dependencies = [
 
 [[package]]
 name = "codex-network-proxy"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "aws-credential-types",
@@ -4701,7 +4707,7 @@ dependencies = [
 
 [[package]]
 name = "codex-ollama"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "assert_matches",
  "async-stream",
@@ -4722,7 +4728,7 @@ dependencies = [
 
 [[package]]
 name = "codex-otel"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "arc-swap",
  "bytes",
@@ -4759,6 +4765,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.18",
  "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
@@ -4766,7 +4773,7 @@ dependencies = [
 
 [[package]]
 name = "codex-otel-trace-websocket"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -4777,7 +4784,7 @@ dependencies = [
 
 [[package]]
 name = "codex-plugin"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-config",
  "codex-core-plugin-common",
@@ -4792,7 +4799,7 @@ dependencies = [
 
 [[package]]
 name = "codex-plugin-archive-verification"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "app_test_support",
@@ -4821,7 +4828,7 @@ dependencies = [
 
 [[package]]
 name = "codex-plugin-host"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-cargo-bin",
  "codex-utils-process",
@@ -4838,7 +4845,7 @@ dependencies = [
 
 [[package]]
 name = "codex-plugin-materialization"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "chrono",
  "codex-api",
@@ -4876,7 +4883,7 @@ dependencies = [
 
 [[package]]
 name = "codex-process-hardening"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "libc",
  "pretty_assertions",
@@ -4884,7 +4891,7 @@ dependencies = [
 
 [[package]]
 name = "codex-prompts"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-collaboration-mode-templates",
@@ -4904,7 +4911,7 @@ dependencies = [
 
 [[package]]
 name = "codex-protocol"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "chardetng",
@@ -4917,6 +4924,7 @@ dependencies = [
  "codex-utils-absolute-path",
  "codex-utils-cached-str",
  "codex-utils-image",
+ "codex-utils-json-equality",
  "codex-utils-model-facing-id",
  "codex-utils-path-uri",
  "codex-utils-redacted-string",
@@ -4929,7 +4937,6 @@ dependencies = [
  "icu_decimal",
  "icu_locale_core",
  "icu_provider",
- "landlock",
  "libc",
  "pretty_assertions",
  "quick-xml",
@@ -4952,14 +4959,14 @@ dependencies = [
 
 [[package]]
 name = "codex-protocol-test-support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
 ]
 
 [[package]]
 name = "codex-queue-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-core",
@@ -4981,7 +4988,7 @@ dependencies = [
 
 [[package]]
 name = "codex-realtime-webrtc"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-build-info",
@@ -5000,7 +5007,7 @@ dependencies = [
 
 [[package]]
 name = "codex-response-debug-context"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-api",
@@ -5012,7 +5019,7 @@ dependencies = [
 
 [[package]]
 name = "codex-responses-api-proxy"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "bytes",
@@ -5036,7 +5043,7 @@ dependencies = [
 
 [[package]]
 name = "codex-rmcp-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "axum",
@@ -5089,10 +5096,13 @@ dependencies = [
 
 [[package]]
 name = "codex-rollout"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
+ "blake3",
  "chrono",
+ "codex-context-fragments",
  "codex-extension-items",
  "codex-file-search",
  "codex-git-utils",
@@ -5102,6 +5112,7 @@ dependencies = [
  "codex-state",
  "codex-utils-absolute-path",
  "codex-utils-cargo-bin",
+ "codex-utils-image",
  "codex-utils-output-truncation",
  "codex-utils-path",
  "codex-utils-process",
@@ -5123,7 +5134,7 @@ dependencies = [
 
 [[package]]
 name = "codex-rollout-trace"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-code-mode",
@@ -5142,7 +5153,7 @@ dependencies = [
 
 [[package]]
 name = "codex-runtime-agent-instance"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5171,7 +5182,7 @@ dependencies = [
 
 [[package]]
 name = "codex-sandboxing"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-mxc-sandbox",
@@ -5190,8 +5201,10 @@ dependencies = [
  "dunce",
  "libc",
  "lru",
+ "once_cell",
  "pretty_assertions",
  "regex-lite",
+ "rustix 1.1.4",
  "serde_json",
  "tempfile",
  "tokio",
@@ -5201,7 +5214,7 @@ dependencies = [
 
 [[package]]
 name = "codex-secrets"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "age",
  "anyhow",
@@ -5222,7 +5235,7 @@ dependencies = [
 
 [[package]]
 name = "codex-shell-command"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -5246,7 +5259,7 @@ dependencies = [
 
 [[package]]
 name = "codex-skills"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-shell-command",
@@ -5263,7 +5276,7 @@ dependencies = [
 
 [[package]]
 name = "codex-skills-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "assert_matches",
  "blake3",
@@ -5302,9 +5315,10 @@ dependencies = [
 
 [[package]]
 name = "codex-state"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
+ "blake3",
  "chrono",
  "codex-file-system",
  "codex-git-utils",
@@ -5312,6 +5326,7 @@ dependencies = [
  "codex-protocol",
  "codex-utils-absolute-path",
  "codex-utils-model-facing-id",
+ "codex-utils-path",
  "file-id",
  "libsqlite3-sys",
  "log",
@@ -5333,7 +5348,7 @@ dependencies = [
 
 [[package]]
 name = "codex-statsig"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "bytes",
@@ -5357,7 +5372,7 @@ dependencies = [
 
 [[package]]
 name = "codex-tcp-tunnel"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "bytes",
@@ -5383,7 +5398,7 @@ dependencies = [
 
 [[package]]
 name = "codex-terminal-detection"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "supports-color 3.0.2",
@@ -5392,7 +5407,7 @@ dependencies = [
 
 [[package]]
 name = "codex-test-binary-support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-arg0",
  "tempfile",
@@ -5400,7 +5415,7 @@ dependencies = [
 
 [[package]]
 name = "codex-thread-context-ids"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-thread-context-ids-test-support",
@@ -5410,14 +5425,14 @@ dependencies = [
 
 [[package]]
 name = "codex-thread-context-ids-test-support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-thread-context-ids",
 ]
 
 [[package]]
 name = "codex-thread-manager-sample"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "clap",
@@ -5428,7 +5443,7 @@ dependencies = [
 
 [[package]]
 name = "codex-thread-store"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "caseless",
  "chrono",
@@ -5461,14 +5476,14 @@ dependencies = [
 
 [[package]]
 name = "codex-tool-call-id"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "codex-tools"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "bitflags 2.13.1",
  "codex-attachment-store",
@@ -5494,7 +5509,7 @@ dependencies = [
 
 [[package]]
 name = "codex-tui"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "app_test_support",
@@ -5521,6 +5536,7 @@ dependencies = [
  "codex-context-fragments",
  "codex-core-plugins",
  "codex-exec-server",
+ "codex-extension-items",
  "codex-features",
  "codex-feedback",
  "codex-file-search",
@@ -5547,6 +5563,7 @@ dependencies = [
  "codex-state",
  "codex-statsig",
  "codex-terminal-detection",
+ "codex-thread-store",
  "codex-uds",
  "codex-user-input",
  "codex-utils-absolute-path",
@@ -5570,6 +5587,7 @@ dependencies = [
  "color-eyre",
  "core-foundation 0.10.1",
  "core_test_support",
+ "cpal",
  "crossterm",
  "derive_more 2.1.1",
  "diffy",
@@ -5640,7 +5658,7 @@ dependencies = [
 
 [[package]]
 name = "codex-turn-milestones"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "pretty_assertions",
@@ -5648,9 +5666,10 @@ dependencies = [
 
 [[package]]
 name = "codex-uds"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "async-io",
+ "codex-utils-path",
  "libc",
  "pretty_assertions",
  "tempfile",
@@ -5662,12 +5681,15 @@ dependencies = [
 
 [[package]]
 name = "codex-user-input"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
+ "codex-file-system",
  "codex-protocol",
  "codex-utils-image",
+ "codex-utils-path-uri",
  "derive_more 2.1.1",
+ "futures",
  "pretty_assertions",
  "serde",
  "serde_json",
@@ -5676,7 +5698,7 @@ dependencies = [
 
 [[package]]
 name = "codex-user-verification"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -5697,7 +5719,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-absolute-path"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "dirs",
  "dunce",
@@ -5711,14 +5733,14 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-approval-presets"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
 ]
 
 [[package]]
 name = "codex-utils-audio"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-protocol",
@@ -5733,7 +5755,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-cache"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "lru",
  "sha1 0.10.6",
@@ -5742,7 +5764,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-cached-str"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "schemars 0.8.22",
  "serde",
@@ -5753,7 +5775,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-cargo-bin"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "assert_cmd",
  "runfiles",
@@ -5762,7 +5784,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-cli"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "clap",
  "codex-protocol",
@@ -5774,25 +5796,25 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-critical-path"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "codex-utils-elapsed"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 
 [[package]]
 name = "codex-utils-fuzzy-match"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "nucleo",
 ]
 
 [[package]]
 name = "codex-utils-git-discovery"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-git-utils",
  "codex-utils-absolute-path",
@@ -5805,14 +5827,14 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-head-tail-buffer"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "codex-utils-home-dir"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-absolute-path",
  "dirs",
@@ -5822,7 +5844,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-image"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -5837,8 +5859,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "codex-utils-json-equality"
+version = "0.180.0-madbrain"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "codex-utils-json-to-toml"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "serde_json",
@@ -5847,7 +5878,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-model-facing-id"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "blake3",
  "pretty_assertions",
@@ -5860,7 +5891,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-oss"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-http-client",
  "codex-lmstudio",
@@ -5872,7 +5903,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-output-truncation"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-utils-string",
@@ -5882,10 +5913,11 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-path"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-utils-absolute-path",
  "dunce",
+ "libc",
  "pretty_assertions",
  "tempfile",
  "windows-sys 0.61.2",
@@ -5893,10 +5925,11 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-path-uri"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-utils-absolute-path",
+ "codex-utils-model-facing-id",
  "pretty_assertions",
  "schemars 0.8.22",
  "serde",
@@ -5909,7 +5942,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-plugins"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-exec-server-protocol",
  "codex-utils-absolute-path",
@@ -5919,7 +5952,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-process"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "tokio",
@@ -5927,7 +5960,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-pty"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-utils-cargo-bin",
@@ -5947,7 +5980,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-redacted-string"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "schemars 0.8.22",
  "serde",
@@ -5955,14 +5988,14 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-rustls-provider"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "rustls",
 ]
 
 [[package]]
 name = "codex-utils-sandbox-summary"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-protocol",
  "codex-utils-absolute-path",
@@ -5972,7 +6005,7 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-sleep-inhibitor"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "core-foundation 0.9.4",
  "libc",
@@ -5982,14 +6015,14 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-stream-parser"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "codex-utils-string"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "regex-lite",
@@ -5999,14 +6032,14 @@ dependencies = [
 
 [[package]]
 name = "codex-utils-template"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
 ]
 
 [[package]]
 name = "codex-v8-poc"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "pretty_assertions",
  "v8",
@@ -6014,7 +6047,7 @@ dependencies = [
 
 [[package]]
 name = "codex-voice-host"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-install-context",
@@ -6043,7 +6076,7 @@ dependencies = [
 
 [[package]]
 name = "codex-web-search-extension"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-api",
  "codex-core",
@@ -6067,7 +6100,7 @@ dependencies = [
 
 [[package]]
 name = "codex-websocket-auth"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6086,7 +6119,7 @@ dependencies = [
 
 [[package]]
 name = "codex-websocket-client"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "codex-http-client",
  "codex-utils-rustls-provider",
@@ -6103,7 +6136,7 @@ dependencies = [
 
 [[package]]
 name = "codex-windows-sandbox"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6133,7 +6166,7 @@ dependencies = [
 
 [[package]]
 name = "codex-windows-sandbox-service"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-cloud-config",
@@ -6151,14 +6184,14 @@ dependencies = [
 
 [[package]]
 name = "codex-windows-sandbox-test-support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "dirs",
 ]
 
 [[package]]
 name = "codex-workload-identity"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "base64 0.22.1",
  "codex-http-client",
@@ -6180,12 +6213,13 @@ dependencies = [
 
 [[package]]
 name = "codex-worktree"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "codex-git-utils",
  "codex-protocol",
  "codex-utils-cargo-bin",
+ "codex-utils-process",
  "dunce",
  "pretty_assertions",
  "serde",
@@ -6455,7 +6489,7 @@ dependencies = [
 
 [[package]]
 name = "core_test_support"
-version = "0.178.0-madbrain"
+version = "0.180.0-madbrain"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -6472,6 +6506,7 @@ dependencies = [
  "codex-features",
  "codex-guardian-context",
  "codex-guardian-v2",
+ "codex-guardian-v3",
  "codex-home",
  "codex-hooks",
  "codex-http-client",
@@ -10698,17 +10733,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf36173d4167ed999940f804952e6b08197cae5ad5d572eb4db150ce8ad5d58f"
 
 [[package]]
-name = "landlock"
-version = "0.4.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49fefd6652c57d68aaa32544a4c0e642929725bdc1fd929367cdeb673ab81088"
-dependencies = [
- "enumflags2",
- "libc",
- "thiserror 2.0.18",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10759,13 +10783,14 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "libredox"
-version = "0.1.12"
+version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d0b95e02c851351f877147b7deea7b1afb1df71b63aa5f8270716e0c5720616"
+checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
 dependencies = [
  "bitflags 2.13.1",
  "libc",
- "redox_syscall 0.7.0",
+ "plain",
+ "redox_syscall 0.9.5",
 ]
 
 [[package]]
@@ -11199,8 +11224,8 @@ dependencies = [
 
 [[package]]
 name = "mxc-sdk"
-version = "1.1.0"
-source = "git+https://github.com/microsoft/mxc?rev=c66201839d63cae2239db5e92f1f1d6076cf5181#c66201839d63cae2239db5e92f1f1d6076cf5181"
+version = "1.2.0"
+source = "git+https://github.com/microsoft/mxc?rev=d666552e8d88074f337ac522973341221f5f15cb#d666552e8d88074f337ac522973341221f5f15cb"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -11832,6 +11857,15 @@ checksum = "709fe137109bd1e8b5a99390f77a7d8b2961dafc1a1c5db8f2e60329ad6d895a"
 dependencies = [
  "bitflags 2.13.1",
  "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-system-configuration"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7216bd11cbda54ccabcab84d523dc93b858ec75ecfb3a7d89513fa22464da396"
+dependencies = [
  "objc2-core-foundation",
 ]
 
@@ -12576,6 +12610,12 @@ name = "pkg-config"
 version = "0.3.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7edddbd0b52d732b21ad9a5fab5c704c14cd949e5e9a1ec5929a24fded1b904c"
+
+[[package]]
+name = "plain"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "plist"
@@ -13764,9 +13804,9 @@ dependencies = [
 
 [[package]]
 name = "redox_syscall"
-version = "0.7.0"
+version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49f3fe0889e69e2ae9e41f4d6c4c0181701d00e4697b356fb1f74173a5e0ee27"
+checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags 2.13.1",
 ]
@@ -14014,8 +14054,8 @@ dependencies = [
 
 [[package]]
 name = "rmcp"
-version = "3.12.1"
-source = "git+https://github.com/modelcontextprotocol/rust-sdk?rev=f68d901718a0df0d05ac8d205bc883d93f09aa3e#f68d901718a0df0d05ac8d205bc883d93f09aa3e"
+version = "3.14.0"
+source = "git+https://github.com/modelcontextprotocol/rust-sdk?rev=3a03a8418e431cea9329c0956e4f680c99e6047b#3a03a8418e431cea9329c0956e4f680c99e6047b"
 dependencies = [
  "async-trait",
  "base64 0.23.0",
@@ -14038,6 +14078,7 @@ dependencies = [
  "schemars 1.2.1",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "sha2 0.11.0",
  "sse-stream",
  "thiserror 2.0.18",
@@ -14054,8 +14095,8 @@ dependencies = [
 
 [[package]]
 name = "rmcp-macros"
-version = "3.12.1"
-source = "git+https://github.com/modelcontextprotocol/rust-sdk?rev=f68d901718a0df0d05ac8d205bc883d93f09aa3e#f68d901718a0df0d05ac8d205bc883d93f09aa3e"
+version = "3.14.0"
+source = "git+https://github.com/modelcontextprotocol/rust-sdk?rev=3a03a8418e431cea9329c0956e4f680c99e6047b#3a03a8418e431cea9329c0956e4f680c99e6047b"
 dependencies = [
  "darling 0.24.0",
  "proc-macro2",
@@ -15467,9 +15508,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx"
-version = "0.9.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "378620ccc25c62c89d8be1c819e76a88d59bdcc3304733330788948e619bfd71"
+checksum = "edb1dddfbdfe5fb99dba0541a87b2edb8adbd59e45815db22d32d4fbbb8813dd"
 dependencies = [
  "sqlx-core",
  "sqlx-macros",
@@ -15480,8 +15521,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-core"
-version = "0.9.0"
-source = "git+https://github.com/transact-rs/sqlx?rev=10462fa4414c6c7f1ed1d39bb31678e3b726878c#10462fa4414c6c7f1ed1d39bb31678e3b726878c"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c08f9787cc5aff062567dea2205f8ae37a617b04342633ab4f74944858ea6072"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -15518,9 +15560,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-macros"
-version = "0.9.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd2b84f2bc39a5705ef27ec785a11c934a41bbd4a24941e257927cddc26b60bf"
+checksum = "bf62c58a1e7fd6031ee684eee21d07572f5aebe71c273a01ae4f04eeeba47c47"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -15531,9 +15573,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-macros-core"
-version = "0.9.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb8d96de5fdc85a5c4ec813432b523ec637e80ba98f046555f75f7908ddac7c3"
+checksum = "c1ff75c9d609ac84aa8a3e0d92b5c0c54bf541a7f70db492fb40c9a4bea792c8"
 dependencies = [
  "cfg-if",
  "dotenvy",
@@ -15544,7 +15586,7 @@ dependencies = [
  "quote",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.0",
  "sqlx-core",
  "sqlx-mysql",
  "sqlx-postgres",
@@ -15556,9 +15598,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-mysql"
-version = "0.9.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90b8020fe17c5f2c245bfa2505d7ef59c5604839527c740266ad2214acebea27"
+checksum = "19eeb93b96eb10a3a59dfb436f3daf87d2fc41168ed9e9dc153ec8257dd6a761"
 dependencies = [
  "bitflags 2.13.1",
  "byteorder",
@@ -15585,9 +15627,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-postgres"
-version = "0.9.0"
+version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87a2bdd6e83f6b3ea525ca9fee568030508b58355a43d0b2c1674d5f79dcd65e"
+checksum = "b0e9e02f764a1fe640eeefc8eb33eeddd274204654ec9f2db8ff851a1dee2364"
 dependencies = [
  "atoi",
  "base64 0.22.1",
@@ -15623,8 +15665,9 @@ dependencies = [
 
 [[package]]
 name = "sqlx-sqlite"
-version = "0.9.0"
-source = "git+https://github.com/transact-rs/sqlx?rev=10462fa4414c6c7f1ed1d39bb31678e3b726878c#10462fa4414c6c7f1ed1d39bb31678e3b726878c"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "88b6b78a34ddcb1db4046d462db8f79cee811019d7297b99fca8fac5de26672e"
 dependencies = [
  "atoi",
  "chrono",
@@ -18010,6 +18053,12 @@ name = "whoami"
 version = "2.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "998767ef88740d1f5b0682a9c53c24431453923962269c2db68ee43788c5a40d"
+dependencies = [
+ "libc",
+ "libredox",
+ "objc2-system-configuration",
+ "web-sys",
+]
 
 [[package]]
 name = "widestring"

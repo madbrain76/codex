@@ -429,7 +429,7 @@ pub(crate) async fn make_chatwidget_manual_with_sender() -> (
     tokio::sync::mpsc::UnboundedReceiver<Op>,
 ) {
     let (widget, rx, op_rx) = boxed_future!(make_chatwidget_manual(/*model_override*/ None)).await;
-    let app_event_tx = AppEventSender::new(widget.app_event_tx.channel());
+    let app_event_tx = widget.app_event_tx.new_scope(widget.app_event_tx.channel());
     (widget, app_event_tx, rx, op_rx)
 }
 
@@ -908,7 +908,7 @@ pub(super) fn handle_image_generation_end(
                 status: status.into(),
                 revised_prompt,
                 image: GeneratedImageRef::Inline {
-                    result: String::new(),
+                    result: Arc::default(),
                 },
                 transparent_background: None,
                 failure: None,
@@ -967,6 +967,7 @@ pub(super) fn replay_agent_message(
 ) {
     chat.replay_thread_item(
         AppServerThreadItemPayload::AgentMessage {
+            file_environment: None,
             moderation: None,
             id: item_id.to_string(),
             text: text.into(),
@@ -1030,6 +1031,7 @@ pub(super) fn begin_exec_with_source(
     let item = AppServerThreadItemPayload::CommandExecution {
         model_context: None,
         sandbox_type: None,
+        executor_environment_id: None,
         id: call_id.to_string(),
         command: codex_shell_command::parse_command::shlex_join(&command),
         cwd: chat.config.cwd.clone().into(),
@@ -1057,6 +1059,7 @@ pub(crate) fn begin_unified_exec_startup(
     let item = AppServerThreadItemPayload::CommandExecution {
         model_context: None,
         sandbox_type: None,
+        executor_environment_id: None,
         id: call_id.to_string(),
         command: codex_shell_command::parse_command::shlex_join(&command),
         cwd: chat.config.cwd.clone().into(),
@@ -1124,6 +1127,7 @@ pub(crate) fn complete_assistant_message(
             chat.thread_id.map(|id| id.to_string()).unwrap_or_default(),
             "turn-1".to_string(),
             AppServerThreadItemPayload::AgentMessage {
+                file_environment: None,
                 moderation: None,
                 id: item_id.to_string(),
                 text: text.to_string(),
@@ -1144,6 +1148,7 @@ pub(super) fn pending_steer(text: &str) -> PendingSteer {
         client_id: "test-submission".to_string(),
         admitted_turn_id: None,
         retry_on_interrupt: false,
+        needs_confirmation: false,
         optimistically_rendered: false,
         user_message: UserMessage::from(text),
         history_record: UserMessageHistoryRecord::UserMessageText,
@@ -1300,6 +1305,7 @@ pub(super) fn end_exec(
         AppServerThreadItemPayload::CommandExecution {
             model_context: None,
             sandbox_type: None,
+            executor_environment_id: None,
             id,
             command,
             cwd,

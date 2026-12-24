@@ -74,7 +74,9 @@ impl ChatWidget {
         {
             self.restore_user_message_to_composer(prompt.into());
         }
-        self.cloud_picker_selection = None;
+        if self.cloud_picker_selection.take().is_some() {
+            self.sync_model_commands();
+        }
         let had_popup = !self.no_modal_or_popup_active();
         for id in [
             PERSISTENT_MODEL_VIEW_ID,
@@ -91,7 +93,12 @@ impl ChatWidget {
     }
 
     pub(super) fn set_model_provider(&mut self, provider: &str) {
-        self.config.model_provider_id = provider.to_owned();
+        if self.config.model_provider_id != provider {
+            // A menu or reset request from the previous provider may no longer apply.
+            self.clear_pending_rate_limit_reset_requests();
+            self.config.model_provider_id = provider.to_owned();
+        }
+        self.sync_usage_command_enabled();
         if self.thread_params_mode == crate::ThreadParamsMode::Cloud
             || self.model_catalog.provider().is_none()
             || self.model_catalog.provider() == Some(provider)
@@ -119,12 +126,12 @@ impl ChatWidget {
         self.refresh_model_dependent_surfaces();
     }
 
-    pub(crate) fn clear_account_models(&mut self) {
-        Arc::make_mut(&mut self.model_catalog).clear_models();
+    pub(crate) fn clear_account_models(&mut self, except_provider: Option<&str>) {
+        Arc::make_mut(&mut self.model_catalog).clear_models(except_provider);
         self.sync_model_commands();
     }
 
-    pub(super) fn refresh_account_scoped_models(&mut self) {
+    pub(crate) fn refresh_account_scoped_models(&mut self) {
         if self.model_catalog.provider_may_have_changed() {
             return;
         }
@@ -198,7 +205,11 @@ impl ChatWidget {
         let Ok(presets) = result else {
             return false;
         };
-        if presets.is_empty() || self.model_catalog.models() == presets {
+        // A successful routing refresh supersedes the temporary list, even when
+        // there are no models. Ordinary picker discovery keeps its existing fallback.
+        if !self.model_catalog.retained_for_routing
+            && (presets.is_empty() || self.model_catalog.models() == presets)
+        {
             return false;
         }
         Arc::make_mut(&mut self.model_catalog).set_models(presets);

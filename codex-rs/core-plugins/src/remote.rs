@@ -100,6 +100,7 @@ mod remote_installed_plugin_sync;
 mod search;
 
 pub use account_skills::AccountSkill;
+pub use account_skills::AccountSkillCatalog;
 pub use account_skills::fetch_cloud_account_skills;
 pub use account_skills::fetch_cloud_builtin_skill_files;
 pub use account_skills::is_cloud_skill_uri;
@@ -1301,8 +1302,8 @@ pub async fn resolve_remote_plugin_uninstall_target(
 pub async fn uninstall_remote_plugin(
     config: &RemotePluginServiceConfig,
     auth: Option<&CodexAuth>,
-    codex_home: PathBuf,
     target: RemotePluginUninstallTarget,
+    writer: &crate::store::RemoteCacheWriter,
 ) -> Result<(), RemotePluginCatalogError> {
     let auth = ensure_chatgpt_auth(auth)?;
     let RemotePluginUninstallTarget {
@@ -1332,16 +1333,17 @@ pub async fn uninstall_remote_plugin(
     }
 
     let legacy_plugin_id = response.id;
-    tokio::task::spawn_blocking(move || {
-        remove_remote_plugin_cache(codex_home, marketplace_name, plugin_name, legacy_plugin_id)
-    })
-    .await
-    .map_err(|err| {
-        RemotePluginCatalogError::CacheRemove(format!(
-            "failed to join remote plugin cache removal task: {err}"
-        ))
-    })?
-    .map_err(RemotePluginCatalogError::CacheRemove)?;
+    writer
+        .spawn_blocking(move |codex_home| {
+            remove_remote_plugin_cache(codex_home, marketplace_name, plugin_name, legacy_plugin_id)
+        })
+        .await
+        .map_err(|err| {
+            RemotePluginCatalogError::CacheRemove(format!(
+                "failed to join remote plugin cache removal task: {err}"
+            ))
+        })?
+        .map_err(RemotePluginCatalogError::CacheRemove)?;
 
     Ok(())
 }
@@ -1361,7 +1363,7 @@ fn remove_remote_plugin_cache(
             )
         })?;
     let plugin_cache_root = store.plugin_base_root(&plugin_id);
-    store.uninstall(&plugin_id).map_err(|err| {
+    store.uninstall_remote(&plugin_id).map_err(|err| {
         format!(
             "failed to remove remote plugin cache entry {}: {err}",
             plugin_cache_root.display()

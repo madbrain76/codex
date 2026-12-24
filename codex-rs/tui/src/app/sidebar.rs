@@ -110,6 +110,7 @@ pub(super) struct SidebarPane {
         std::collections::VecDeque<crate::open_in_codex::DocumentRequest>,
     >,
     pub(super) focus_document_request: Option<uuid::Uuid>,
+    pub(super) desktop_click: Option<tokio_util::task::AbortOnDropHandle<()>>,
     content: SidebarContent,
     tabs: Vec<SidebarTab>,
     pub(super) agents: super::sidebar_subagents::Overview,
@@ -173,10 +174,11 @@ impl SidebarPane {
         let selected = self.visible_content();
         let visible = visible && self.close.is_none();
         for (&id, doc) in &mut self.documents {
-            if (!visible || selected != Some(SidebarContent::Document(id)))
-                && let Some((view, _)) = doc.reader()
-            {
-                view.cancel_primary();
+            if !visible || selected != Some(SidebarContent::Document(id)) {
+                doc.path_actions.desktop.cancel();
+                if let Some((view, _)) = doc.reader() {
+                    view.cancel_primary();
+                }
             }
         }
     }
@@ -195,6 +197,7 @@ impl SidebarPane {
         if self.content != content {
             self.cancel_hidden_document_primary(/*visible*/ false);
         }
+        self.desktop_click = None;
         self.focus_document_request = None;
         self.agents.pending_link = None;
         if self.content != content {
@@ -575,10 +578,16 @@ impl SidebarPane {
         }
     }
 
+    /// A file link may still claim focus before the first preview becomes visible.
+    pub(super) fn can_hide(&self) -> bool {
+        self.focus.is_some() || self.focus_document_request.is_some()
+    }
+
     pub(super) fn hide(&mut self) {
         self.link_history.clear();
         self.hidden |= self.focus.is_some();
         self.cancel_hidden_document_primary(/*visible*/ false);
+        self.desktop_click = None;
         self.focus_document_request = None;
         self.agents.pending_link = None;
         self.opening = None;
@@ -764,7 +773,7 @@ impl App {
         } else if chat.preview.is_empty()
             && let Some(preview) = prompt.and_then(|content| side_chat_prompt_preview(content))
         {
-            chat.preview = preview.to_owned();
+            chat.preview = preview.into_owned();
         } else {
             return;
         }

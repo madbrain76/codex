@@ -258,6 +258,7 @@ impl ChatWidget {
             security_setup_presented: false,
             security_setup_identity: None,
             security_setup_dismissed: false,
+            year_recap: None,
             automatic_model_switch_state: backend_banners::AutomaticModelSwitchState::default(),
             backend_banner_notice_model: None,
             luna_reserve_notice_account_id: None,
@@ -296,7 +297,6 @@ impl ChatWidget {
             plugins_cache: PluginsCacheState::default(),
             plugin_account_generation: ConnectorScopeGeneration::default(),
             pending_plugin_mentions_refresh: None,
-            pending_cloud_skills_refresh: None,
             plugins_fetch_state: PluginListFetchState::default(),
             plugin_remote_sections_loading: false,
             plugin_remote_sections_loaded: false,
@@ -324,6 +324,7 @@ impl ChatWidget {
             pet_image_support_override: None,
             thread_id: None,
             pending_cloud_thread: None,
+            cloud_task_login: Default::default(),
             thread_name: None,
             thread_rename_block_message: None,
             active_side_conversation: false,
@@ -441,9 +442,7 @@ impl ChatWidget {
         widget
             .bottom_pane
             .set_connectors_enabled(widget.connectors_enabled());
-        widget
-            .bottom_pane
-            .set_token_activity_command_enabled(widget.has_codex_backend_auth);
+        widget.sync_usage_command_enabled();
         widget.refresh_status_surfaces();
 
         widget
